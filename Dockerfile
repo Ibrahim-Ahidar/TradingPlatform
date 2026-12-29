@@ -18,6 +18,11 @@ RUN apt-get update \
     && a2enmod rewrite \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/*.conf
 
+# casablanca-bourse.com does not send its intermediate certificate. Windows fetches it
+# by itself, Linux does not, so without this the price sync fails with cURL error 60.
+COPY docker/certs/ /usr/local/share/ca-certificates/
+RUN update-ca-certificates
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
